@@ -27,7 +27,7 @@ a{color:#1f5f8f}.err{color:#a3261b;font-size:12px;position:absolute;top:100%;whi
 <div><label for="h2">District 3</label><input type="text" id="h2" list="dl" autocomplete="off"><div class="err" id="e2"></div></div>
 <button id="clr">Clear districts</button><button id="csv">Download this year as CSV</button><datalist id="dl"></datalist></div>
 <div class="key"><span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="#2f6f9f" fill-opacity=".6"/></svg>Most resident pupils attend in-district</span>
-<span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="none" stroke="#8a5a00" stroke-width="1.5"/></svg>Resident ADM exceeds attending ADM by over 10% (sends pupils elsewhere)</span>
+<span><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="none" stroke="#8a5a00" stroke-width="1.5"/></svg>Resident ADM exceeds attending ADM by over 25% (sends pupils elsewhere)</span>
 <span><svg width="22" height="12"><path d="M0 6H22" stroke="#1d2730" stroke-width="2"/></svg>Trend line (power-law fit)</span>
 </div>
 <p class="mut" id="cnt"></p><div id="hv"></div><div id="out"></div>
@@ -86,7 +86,7 @@ function panel(q,rows){
   box.push(best[2]);g+=`<text x="${best[0].toFixed(1)}" y="${best[1].toFixed(1)}" font-size="12.5" font-weight="700" fill="${HC[h.k]}" stroke="#fff" stroke-width="3.5" paint-order="stroke" pointer-events="none">${esc(t)}</text>`}
  return `<div class="p"><h3>${name}</h3><div class="s">${code}<br>Median ${fmt(med(ys))}${hid?`; ${hid} at or below zero not shown`:''}<br>${F?`Trend: ${pct(F.k)} per doubling of ADM, R² ${F.r2.toFixed(2)}`:'Too few districts above zero for a trend'}</div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${name} against ADM">${g}</svg></div>`}
 const pct=k=>{const v=100*(2**k-1);return (v<0?'−':'+')+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+'%'};
-const snd=r=>r[1]&&r[2]>r[1]*1.1||!r[1];
+const snd=r=>r[1]&&r[2]>r[1]*1.25||!r[1];
 function draw(){const y=$('yr').value,rows=D[y].filter(r=>r[1]>0),n=D[y].length-rows.length;
  $('cnt').textContent=`${rows.length} districts plotted for ${$('yr').selectedOptions[0].text}.`+(n?` ${n} have no pupils attending their own schools and are not plotted.`:'')+' Tap a dot to highlight that district.';
  $('out').innerHTML=S.map(([t,s,q])=>`<h2>${t}</h2>${s?`<p class="mut">${s}</p>`:''}<div class="grid">${q.map(p=>panel(p,rows)).join('')}</div>`).join('');
