@@ -13,7 +13,7 @@ input[type=text]{width:190px}button{font:inherit;padding:6px 12px;border:1px sol
 @media(max-width:380px){.grid{grid-template-columns:1fr}}
 .p{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 10px 6px;min-width:0}.p h3{font-size:15px;margin:0}.p .s{font-size:12.5px;color:var(--mut);min-height:54px}
 .p svg{width:100%;height:auto;display:block}svg text{font-family:inherit}
-#tip{position:fixed;pointer-events:none;background:#1d2730;color:#fff;font-size:13px;padding:6px 9px;border-radius:5px;display:none;max-width:260px;z-index:9}
+#tip{position:fixed;pointer-events:none;background:#1d2730;color:#fff;font-size:13px;padding:6px 9px;border-radius:5px;display:none;max-width:270px;z-index:9}
 #hv{overflow-x:auto}table{border-collapse:collapse;font-size:13px;background:#fff;margin-top:8px}td,th{border:1px solid var(--line);padding:4px 8px;text-align:right}td:first-child,th:first-child{text-align:left}
 a{color:#1f5f8f}.err{color:#a3261b;font-size:12px;position:absolute;top:100%;white-space:nowrap}#ctl>div{position:relative}
 </style></head><body><main>
@@ -86,6 +86,9 @@ function panel(q,rows){
   box.push(best[2]);g+=`<text x="${best[0].toFixed(1)}" y="${best[1].toFixed(1)}" font-size="12.5" font-weight="700" fill="${HC[h.k]}" stroke="#fff" stroke-width="3.5" paint-order="stroke" pointer-events="none">${esc(t)}</text>`}
  return `<div class="p"><h3>${name}</h3><div class="s">${code}<br>Median ${fmt(med(ys))}${hid?`; ${hid} at or below zero not shown`:''}<br>${F?`Trend: ${pct(F.k)} per doubling of ADM, R² ${F.r2.toFixed(2)}`:'Too few districts above zero for a trend'}</div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${name} against ADM">${g}</svg></div>`}
 const pct=k=>{const v=100*(2**k-1);return (v<0?'−':'+')+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+'%'};
+function vsTrend(r,c){const F=fit(D[$('yr').value].filter(q=>q[1]>0).map(q=>({x:q[1],y:val(q,c)})).filter(p=>p.y!=null)),y=val(r,c);if(!F||y==null)return '';
+ const t=Math.exp(F.c+F.k*Math.log(r[1])),d=y-t,a=Math.abs(d),sh=$('ms').value==='sh',amt=sh?a.toFixed(a<10?1:0)+' points':a<10&&t<10?'$'+a.toFixed(2):money(a),p=100*Math.abs(d/t);
+ return `<br>${amt} ${d<0?'below':'above'} trend${sh?'':` (${d<0?'−':'+'}${p.toFixed(p<10?1:0)}%)`}; trend ${sh?fmt(t):t<10?'$'+t.toFixed(2):money(t)}`}
 const snd=r=>r[1]&&r[2]>r[1]*1.25||!r[1];
 function draw(){const y=$('yr').value,rows=D[y].filter(r=>r[1]>0),n=D[y].length-rows.length;
  $('cnt').textContent=`${rows.length} districts plotted for ${$('yr').selectedOptions[0].text}.`+(n?` ${n} have no pupils attending their own schools and are not plotted.`:'')+' Tap a dot to highlight that district.';
@@ -96,7 +99,7 @@ function draw(){const y=$('yr').value,rows=D[y].filter(r=>r[1]>0),n=D[y].length-
 [0,1,2].forEach(k=>$('h'+k).oninput=()=>{const v=$('h'+k).value.trim().toLowerCase();let f=null,e='';if(v){const x=ids.filter(i=>N[i].toLowerCase()===v),s=ids.filter(i=>N[i].toLowerCase().includes(v));f=x[0]||(s.length===1?s[0]:null);if(!f)e=s.length?s.length+' matches':'No match';else if(H.some((q,j)=>j!==k&&q===f)){f=null;e='Already shown'}}$('e'+k).textContent=e;if(H[k]!==f){H[k]=f;draw()}});
 $('clr').onclick=()=>{H=[null,null,null];[0,1,2].forEach(k=>{$('h'+k).value='';$('e'+k).textContent=''});draw()};
 $('out').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(!i)return;let k=H.indexOf(i);if(k>=0){H[k]=null;$('h'+k).value=''}else{k=H.indexOf(null);if(k<0)k=2;H[k]=i;$('h'+k).value=N[i];$('e'+k).textContent=''}$('tip').style.display='none';draw()};
-$('out').onmousemove=e=>{const t=$('tip'),i=e.target.dataset&&e.target.dataset.i;if(!i){t.style.display='none';return}const r=D[$('yr').value].find(r=>r[0]===i),c=e.target.dataset.n.split(',');t.innerHTML=`<b>${esc(N[i])}</b><br>${fmt(val(r,c))}${$('ms').value==='tot'?'':' ('+money(val(r,c,'tot'))+' total)'}${c.some(q=>q==='rec'||TU.includes('t'+q))?`<br>Tuition subtracted: ${money(c.includes('rec')?tuit(r):c.reduce((s,q)=>s+(TU.includes('t'+q)?r[ix('t'+q)]:0),0))}`:''}<br>ADM-A ${r[1]?r[1].toLocaleString():'none'}, ADM-R ${r[2]?r[2].toLocaleString():'none'}`;t.style.display='block';t.style.left=Math.max(4,Math.min(innerWidth-270,e.clientX+12))+'px';t.style.top=Math.min(innerHeight-80,e.clientY+14)+'px'};
+$('out').onmousemove=e=>{const t=$('tip'),i=e.target.dataset&&e.target.dataset.i;if(!i){t.style.display='none';return}const r=D[$('yr').value].find(r=>r[0]===i),c=e.target.dataset.n.split(',');t.innerHTML=`<b>${esc(N[i])}</b><br>${fmt(val(r,c))}${$('ms').value==='tot'?'':' ('+money(val(r,c,'tot'))+' total)'}${vsTrend(r,c)}${c.some(q=>q==='rec'||TU.includes('t'+q))?`<br>Tuition subtracted: ${money(c.includes('rec')?tuit(r):c.reduce((s,q)=>s+(TU.includes('t'+q)?r[ix('t'+q)]:0),0))}`:''}<br>ADM-A ${r[1]?r[1].toLocaleString():'none'}, ADM-R ${r[2]?r[2].toLocaleString():'none'}`;t.style.display='block';t.style.left=Math.max(4,Math.min(innerWidth-270,e.clientX+12))+'px';t.style.top=Math.min(innerHeight-110,e.clientY+14)+'px'};
 $('csv').onclick=()=>{const y=$('yr').value,h=['district_id','district','adm_attendance','adm_residence',...K.map(k=>({rec:'total_recurring','4000':'f4000_construction','5310':'f5310_5390','1600':'f1600_1800',t1100:'tuition_regular',t1200:'tuition_special',t1300:'tuition_vocational'}[k]||'f'+k))];const t=[h,...D[y].map(r=>[r[0],'"'+N[r[0]]+'"',r[1]??'',r[2]??'',...r.slice(3)])].map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=`nh_doe25_adm_${y}.csv`;a.click()};
 draw();
 </script></body></html>
