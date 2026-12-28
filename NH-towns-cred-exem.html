@@ -54,13 +54,13 @@ svg text{font-family:inherit}
  <div class="card">
   <div id="cap"></div>
   <div style="position:relative;height:380px"><canvas id="sc"></canvas></div>
-  <div class="keyrow"><span><span class="dot"></span>NH towns</span><span style="display:inline-flex;align-items:center;gap:6px"><svg width="24" height="4" aria-hidden="true"><path d="M0 2H24" stroke="#1f2328" stroke-width="2" stroke-dasharray="7 4"/></svg>Trendline</span><span id="hlkey"></span></div>
+  <div class="keyrow"><span><span class="dot"></span>NH towns</span><span id="hlkey"></span></div>
  </div>
 </div>
 <div class="card foot">
 <b>Sources.</b> Exemption and credit amounts: <a href="https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/2025-exemptions-veterans-tax-credits.pdf">NH Department of Revenue Administration, 2025 Exemptions &amp; Veterans' Tax Credits report</a>.
 Demographics: U.S. Census Bureau American Community Survey 2020–2024 five-year estimates via <a href="https://censusreporter.org/">Census Reporter</a> (tables B01003, B19013, B01002, B21001, B25077, B25003, B01001, B15003, B25001, B25004, B08301, B19083).
-The trendline is a least-squares fit on the log values of the towns plotted, so it leaves out towns with zero values. Seasonal/vacation home share is the share of all housing units held for seasonal, recreational or occasional use. Works from home share is the share of workers age 16+. The Gini index measures household income inequality, from 0 (everyone equal) to 1.
+Seasonal/vacation home share is the share of all housing units held for seasonal, recreational or occasional use. Works from home share is the share of workers age 16+. The Gini index measures household income inequality, from 0 (everyone equal) to 1.
 Dorchester and Hales Location lack median income. ACS small-town estimates have large margins of error. Correlations are bivariate and largely driven by town size and wealth.
 </div>
 </div>
@@ -110,10 +110,6 @@ D.dem.forEach(dk=>D.pol.forEach(pk=>{const v=pair(dk,pk);const r=pear(rank(v.map
 // rows: highest average correlation across the columns first
 const AVG={};D.dem.forEach(dk=>AVG[dk]=D.pol.reduce((s,pk)=>s+R[dk+'|'+pk].r,0)/D.pol.length);
 D.dem.sort((a,b)=>AVG[b]-AVG[a]);
-// least-squares line on log10 values, so it is straight on the log-log plot
-function trend(pos,dk,pk){const X=pos.map(o=>Math.log10(o[dk])),Y=pos.map(o=>Math.log10(o[pk])),n=X.length;if(n<3)return [];
- const mx=X.reduce((a,b)=>a+b)/n,my=Y.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=(x-mx)*(Y[i]-my);sxx+=(x-mx)**2;});if(!sxx)return [];
- const b=sxy/sxx,a=my-b*mx;return [Math.min(...X),Math.max(...X)].map(x=>({x:10**x,y:10**(a+b*x)}));}
 function col(r){const t=Math.max(-1,Math.min(1,r/0.7));const mid=[244,241,234],pos=[14,110,110],neg=[181,80,43];const e=t>=0?pos:neg,a=Math.abs(t);return `rgb(${mid.map((m,i)=>Math.round(m+(e[i]-m)*a)).join(',')})`;}
 // heatmap
 const cw=38,ch=34,left=186,topM=170;const W=left+D.pol.length*cw+80,H=topM+D.dem.length*ch+4;
@@ -150,7 +146,7 @@ function show(dk,pk){cur=[dk,pk];describe();document.querySelectorAll('.cell').f
  const xMin=Math.min(...xs)*0.9,xMax=Math.max(...xs)*1.1,yMin=Math.min(...ys)*0.8,yMax=Math.max(...ys)*1.25;
  const yT=niceTicks(yMin,yMax);const uv=[...new Set(ys)];if(uv.length<=8)uv.forEach(u=>{if(!yT.includes(u))yT.push(u);});yT.sort((a,b)=>a-b);
  if(chart)chart.destroy();
- chart=new Chart(document.getElementById('sc'),{type:'scatter',data:{datasets:[{data:pts,backgroundColor:'rgba(14,110,110,0.5)',pointRadius:3.4,pointHoverRadius:5},{data:hl,backgroundColor:hl.map(o=>MK[HL.indexOf(o.t)].c),pointStyle:hl.map(o=>MK[HL.indexOf(o.t)].s),pointRadius:hl.map(o=>MK[HL.indexOf(o.t)].r),pointHoverRadius:9,borderColor:'#fff',borderWidth:1,order:-1},{type:'line',data:trend(pos,dk,pk),borderColor:'#1f2328',borderWidth:2,borderDash:[7,4],pointRadius:0,pointHoverRadius:0,pointHitRadius:0,order:-0.5}]},plugins:[lbl],
+ chart=new Chart(document.getElementById('sc'),{type:'scatter',data:{datasets:[{data:pts,backgroundColor:'rgba(14,110,110,0.5)',pointRadius:3.4,pointHoverRadius:5},{data:hl,backgroundColor:hl.map(o=>MK[HL.indexOf(o.t)].c),pointStyle:hl.map(o=>MK[HL.indexOf(o.t)].s),pointRadius:hl.map(o=>MK[HL.indexOf(o.t)].r),pointHoverRadius:9,borderColor:'#fff',borderWidth:1,order:-1}]},plugins:[lbl],
  options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{callbacks:{label:q=>`${q.raw.t}: ${fmt(dk,q.raw.x)}, ${fmt(pk,q.raw.y)}`}}},
  scales:{x:{type:'logarithmic',min:xMin,max:xMax,afterBuildTicks:a=>{a.ticks=niceTicks(a.min,a.max).map(u=>({value:u}));},title:{display:true,text:LBL[dk]+' (log)',color:'#5b6168'},ticks:{color:'#5b6168',maxRotation:0,autoSkip:false,callback:u=>fmt(dk,u)},grid:{color:'#ecece8'}},
  y:{type:'logarithmic',min:yMin,max:yMax,afterBuildTicks:a=>{a.ticks=yT.map(u=>({value:u}));},title:{display:true,text:LBL[pk]+' (log)',color:'#5b6168'},ticks:{color:'#5b6168',autoSkip:false,callback:u=>fmt(pk,u)},grid:{color:'#ecece8'}}}}});}
