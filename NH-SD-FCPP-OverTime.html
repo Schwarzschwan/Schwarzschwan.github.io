@@ -39,7 +39,7 @@ const M=[['Total recurring spending',['rec']],['Instruction (1100–1400)',['110
 const $=i=>document.getElementById(i),ix=c=>3+K.indexOf(c),TU=['t1100','t1200','t1300'],esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const tuit=r=>TU.reduce((s,c)=>s+r[ix(c)],0),amt=(r,c)=>r[ix(c)]-(c==='rec'?tuit(r):TU.includes('t'+c)?r[ix('t'+c)]:0);
 const Y0=2013,Y1=2025,yl=y=>(y-1)+'-'+String(y).slice(2);
-const STOP=['#e69f00','#dd6236','#b5367a','#6a1f9c','#12106b'];
+const STOP=['#30123b','#434eba','#4685fa','#28bceb','#1ae4b6','#55fa76','#a4fc3c','#d9e436','#faba39','#fb7e21','#e4450a','#b91e02','#7a0403'];
 const col=y=>{const t=(y-Y0)/(Y1-Y0)*(STOP.length-1),i=Math.min(STOP.length-2,Math.floor(t)),f=t-i,h=s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16)),a=h(STOP[i]),b=h(STOP[i+1]);return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f))})`};
 const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
 const money=v=>{const a=Math.abs(v),s=v<0?'-$':'$';return a>=1e6?s+(+(a/1e6).toPrecision(3))+'M':a>=1e4?s+(+(a/1e3).toPrecision(3))+'k':a<10&&a?s+a.toFixed(2):s+Math.round(a).toLocaleString()};
